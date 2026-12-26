@@ -16,7 +16,11 @@ import {
   submitConfirmedAbsen,
   submitConfirmedLeave,
 } from "../src/bot/flows.js";
-import { formatDraftPreview, TELEGRAM_MAX_MESSAGE_LENGTH } from "../src/bot/formatters.js";
+import {
+  formatDraftPreview,
+  formatStatusMessage,
+  TELEGRAM_MAX_MESSAGE_LENGTH,
+} from "../src/bot/formatters.js";
 import { createBot, formatErrorForUser } from "../src/bot/index.js";
 import { fetchTodayCommits, isGitConfigured } from "../src/git/index.js";
 import { MonevApiError } from "../src/monev/client.js";
@@ -523,4 +527,25 @@ test("multi-repo scan auto-selects when 1 repo has commits and shows picker when
   assert.equal(mergedDraft?.step, "awaiting_confirm");
   assert.equal(mergedDraft?.commitsCount, 2);
   assert.match(mergedDraft?.sourceLabel || "", /2 repo/);
+});
+
+test("formatStatusMessage displays internship_company when present", () => {
+  const msg = formatStatusMessage({
+    me: {
+      name: "Fauzan",
+      job_role: "Public Asset Management Specialist",
+      internship_company: "Kementerian Ketenagakerjaan RI",
+    },
+    home: { date: "2026-12-26" },
+    eligibility: {
+      canSubmit: false,
+      reasonCode: "OFF_DAY",
+      message: "Hari ini libur.",
+      activeWarnings: [],
+    },
+  });
+  assert.match(
+    msg,
+    /Peserta: Fauzan \(Public Asset Management Specialist\) \| Kementerian Ketenagakerjaan RI/
+  );
 });

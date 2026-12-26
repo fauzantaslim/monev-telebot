@@ -106,9 +106,11 @@ export function formatLeavePreview({ date, leaveReason, dryRun = false, isRevisi
 /** Formats the participant's daily status summary, warnings, and mentor revision alerts. */
 export function formatStatusMessage({ me, home, eligibility, revisionLogs = [], dryRun = false }) {
   const emoji = STATUS_EMOJIS[eligibility.reasonCode] || "ℹ️";
+  const rolePart = me?.job_role ? ` (${escapeHtml(me.job_role)})` : "";
+  const companyPart = me?.internship_company ? ` | ${escapeHtml(me.internship_company)}` : "";
   const lines = [
     "<b>📊 Status MagangHub Monev</b>",
-    `Peserta: ${escapeHtml(me?.name || "-")}${me?.job_role ? ` (${escapeHtml(me.job_role)})` : ""}`,
+    `Peserta: ${escapeHtml(me?.name || "-")}${rolePart}${companyPart}`,
     `Tanggal Server: <code>${escapeHtml(formatDateId(home?.date))}</code>`,
     `Status Hari Ini: ${emoji} ${escapeHtml(eligibility.message)}`,
   ];
