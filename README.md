@@ -69,7 +69,7 @@ Sebelum menjalankan bot, siapkan kredensial berikut:
 ### D. Upstash Redis (Wajib untuk Deploy Vercel)
 - Gratis permanen di Vercel Marketplace (Free Tier: 500.000 command/bulan, 250 MB storage, tanpa kartu kredit).
 - Diperlukan karena filesystem Vercel tidak permanen, sedangkan `monev_refresh_token` berubah setiap kali refresh dan bot perlu menyimpan draft percakapan antar-pesan.
-- Env var yang dibutuhkan: `UPSTASH_REDIS_REST_URL` dan `UPSTASH_REDIS_REST_TOKEN`.
+- Env var yang dibutuhkan: `KV_REST_API_URL` dan `KV_REST_API_TOKEN` *(otomatis dibuat oleh integrasi Upstash Vercel; `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` juga didukung)*.
 
 ### E. GitHub / GitLab Token (Opsional — khusus peserta IT)
 - **Peserta non-IT**: cukup set `GIT_PROVIDER=none` dan kosongkan variabel Git.
@@ -99,8 +99,8 @@ Salin [.env.example](.env.example) menjadi `.env` untuk penggunaan lokal, atau m
 | `TELEGRAM_ALLOWED_CHAT_ID` | Ya | Numeric Chat ID pemilik bot |
 | `TELEGRAM_WEBHOOK_SECRET` | Prod | String acak min. 16 karakter untuk validasi header webhook Telegram |
 | `TELEGRAM_WEBHOOK_URL` | CLI | URL production webhook (`https://<domain>.vercel.app/api/webhook`) |
-| `UPSTASH_REDIS_REST_URL` | Prod | URL REST Upstash Redis (otomatis terisi jika lewat Vercel Marketplace) |
-| `UPSTASH_REDIS_REST_TOKEN` | Prod | Token REST Upstash Redis |
+| `KV_REST_API_URL` | Prod | URL REST Upstash Redis (otomatis terisi oleh Vercel Marketplace; fallback: `UPSTASH_REDIS_REST_URL`) |
+| `KV_REST_API_TOKEN` | Prod | Token REST Upstash Redis (otomatis terisi oleh Vercel Marketplace; fallback: `UPSTASH_REDIS_REST_TOKEN`) |
 | `MONEV_API_BASE` | Ya | Default: `https://monev-api.maganghub.kemnaker.go.id/api/v1` |
 | `MONEV_ORIGIN` | Ya | Default: `https://monev.maganghub.kemnaker.go.id` |
 | `MONEV_REFRESH_TOKEN` | Awal | Nilai awal cookie `monev_refresh_token` (disimpan ke Redis saat pertama kali refresh) |
@@ -140,14 +140,14 @@ Prasyarat: **Node.js `>= 22`**.
    ```
 6. Buka Telegram, cari bot Anda, lalu coba kirim `/start`, `/status`, `/absen`, atau `/manual`.
 
-> Catatan: jika `UPSTASH_REDIS_REST_URL` belum diisi saat lokal, `npm run dev` otomatis memakai store file lokal (`.dev-session.json`) agar token hasil rotasi dan draft tetap tersimpan antar-restart.
+> Catatan: jika `KV_REST_API_URL` / `UPSTASH_REDIS_REST_URL` belum diisi saat lokal, `npm run dev` otomatis memakai store file lokal (`.dev-session.json`) agar token hasil rotasi dan draft tetap tersimpan antar-restart.
 
 ---
 
 ## 4. Deploy ke Vercel (Hobby Plan)
 
 1. Push repository ini ke GitHub atau GitLab, lalu import di [Vercel Dashboard](https://vercel.com/).
-2. Pasang **Upstash Redis** dari tab **Storage → Marketplace → Upstash Redis** (pilih Free Tier) dan hubungkan ke project ini. Variabel `UPSTASH_REDIS_REST_URL` dan `UPSTASH_REDIS_REST_TOKEN` akan terpasang otomatis.
+2. Pasang **Upstash Redis** dari tab **Storage → Marketplace → Upstash Redis** (pilih Free Tier) dan hubungkan ke project ini. Variabel `KV_REST_API_URL` dan `KV_REST_API_TOKEN` akan terpasang otomatis.
 3. Isi Environment Variables lainnya di **Settings → Environment Variables** (mulai dengan `DRY_RUN=true`).
 4. Deploy ke production (otomatis dari push branch utama atau lewat CLI `vercel deploy --prod`).
 5. Pastikan endpoint healthcheck merespons `{"ok":true}` saat membuka:

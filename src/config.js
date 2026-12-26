@@ -77,6 +77,33 @@ function parseOptionalNumber(raw) {
   return Number.isFinite(num) ? num : undefined;
 }
 
+/** Resolves Upstash Redis REST credentials across direct and Vercel Marketplace env var names. */
+function resolveRedisCredentials() {
+  const directUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const directToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (directUrl && directToken) {
+    return { url: directUrl, token: directToken };
+  }
+
+  const kvUrl = process.env.KV_REST_API_URL?.trim();
+  const kvToken = process.env.KV_REST_API_TOKEN?.trim();
+  if (kvUrl && kvToken) {
+    return { url: kvUrl, token: kvToken };
+  }
+
+  for (const [key, value] of Object.entries(process.env)) {
+    if (!key.endsWith("_KV_REST_API_URL")) continue;
+    const prefix = key.slice(0, -"_KV_REST_API_URL".length);
+    const url = value?.trim();
+    const token = process.env[`${prefix}_KV_REST_API_TOKEN`]?.trim();
+    if (url && token) {
+      return { url, token };
+    }
+  }
+
+  return { url: directUrl || kvUrl || "", token: directToken || kvToken || "" };
+}
+
 /**
  * Returns the structured application configuration from `process.env`.
  *
@@ -98,10 +125,7 @@ export function getConfig() {
       webhookSecret: process.env.TELEGRAM_WEBHOOK_SECRET?.trim() || "",
       webhookUrl: process.env.TELEGRAM_WEBHOOK_URL?.trim() || "",
     },
-    redis: {
-      url: process.env.UPSTASH_REDIS_REST_URL?.trim() || "",
-      token: process.env.UPSTASH_REDIS_REST_TOKEN?.trim() || "",
-    },
+    redis: resolveRedisCredentials(),
     monev: {
       apiBase: (
         process.env.MONEV_API_BASE?.trim() ||

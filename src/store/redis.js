@@ -32,8 +32,8 @@ let cachedStore = null;
 export function getStore() {
   if (cachedStore) return cachedStore;
   const config = getConfig();
-  const url = assertRequired(config.redis.url, "UPSTASH_REDIS_REST_URL");
-  const token = assertRequired(config.redis.token, "UPSTASH_REDIS_REST_TOKEN");
+  const url = assertRequired(config.redis.url, "KV_REST_API_URL / UPSTASH_REDIS_REST_URL");
+  const token = assertRequired(config.redis.token, "KV_REST_API_TOKEN / UPSTASH_REDIS_REST_TOKEN");
   cachedStore = createRedisStore(new Redis({ url, token }));
   return cachedStore;
 }

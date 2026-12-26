@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { getConfig } from "../src/config.js";
 import { fetchGitHubCommits } from "../src/git/github.js";
 import { fetchGitLabCommits } from "../src/git/gitlab.js";
 import { groupCommitsByRepo } from "../src/git/index.js";
@@ -163,4 +164,41 @@ test("git shared helpers and adapters normalize commits and isolate per-repo err
   });
   assert.equal(gl.commits.length, 0);
   assert.match(gl.warnings[0], /GitLab \(group\/proj\)/);
+});
+
+test("getConfig resolves Vercel Marketplace KV_REST_API_* and prefixed Upstash env vars", () => {
+  const keys = [
+    "UPSTASH_REDIS_REST_URL",
+    "UPSTASH_REDIS_REST_TOKEN",
+    "KV_REST_API_URL",
+    "KV_REST_API_TOKEN",
+    "STORAGE_KV_REST_API_URL",
+    "STORAGE_KV_REST_API_TOKEN",
+  ];
+  const backup = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+
+  try {
+    for (const k of keys) delete process.env[k];
+
+    process.env.KV_REST_API_URL = "https://kv-default.upstash.io";
+    process.env.KV_REST_API_TOKEN = "kv-token-1";
+    assert.deepEqual(getConfig().redis, {
+      url: "https://kv-default.upstash.io",
+      token: "kv-token-1",
+    });
+
+    delete process.env.KV_REST_API_URL;
+    delete process.env.KV_REST_API_TOKEN;
+    process.env.STORAGE_KV_REST_API_URL = "https://kv-prefixed.upstash.io";
+    process.env.STORAGE_KV_REST_API_TOKEN = "kv-token-2";
+    assert.deepEqual(getConfig().redis, {
+      url: "https://kv-prefixed.upstash.io",
+      token: "kv-token-2",
+    });
+  } finally {
+    for (const k of keys) {
+      if (backup[k] === undefined) delete process.env[k];
+      else process.env[k] = backup[k];
+    }
+  }
 });
